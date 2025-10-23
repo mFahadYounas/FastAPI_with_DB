@@ -29,19 +29,30 @@ def post_user(new_user: UserSchema, db: Session = Depends(get_db)):
         db.commit()
         db.refresh(user)
     except DatabaseError:
-        return ResponseBuilder[User].error(status=500, error_msg="Database Error!")
+        db.rollback()
+        return ResponseBuilder[UserSchema].error(
+            status=500, error_msg="Database Error!"
+        )
 
     return ResponseBuilder[User].success(user)
 
 
-@users_router.delete("/{id}", response_model=UserSchema)
+@users_router.delete("/{id}", response_model=APIResponse[UserSchema])
 def delete_user(id: int, db: Session = Depends(get_db)):
     user = db.query(User).filter(User.user_id == id).first()
     if not user:
-        raise HTTPException(status_code=404, detail="User does not exist!")
-    db.delete(user)
-    db.commit()
-    return user
+        return ResponseBuilder[UserSchema].error(
+            status=404, error_msg="User not found!"
+        )
+    try:
+        db.delete(user)
+        db.commit()
+    except DatabaseError:
+        db.rollback()
+        return ResponseBuilder[UserSchema].error(
+            status=500, error_msg="Database Error!"
+        )
+    return ResponseBuilder[User].success(user)
 
 
 @users_router.put("/{id}", response_model=UserSchema)
