@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models.models import User
 from app.schemas.users import UserResponse
+from typing import cast
 
 
 users_router = APIRouter()
@@ -34,4 +35,19 @@ def delete_user(id: int, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail="User does not exist!")
     db.delete(user)
     db.commit()
+    return user
+
+
+@users_router.put("/{id}", response_model=UserResponse)
+def update_user(id: int, user_update: UserResponse, db: Session = Depends(get_db)):
+    user = db.query(User).filter(User.user_id == id).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found!")
+
+    user_update = cast(User, user_update)
+    user.email = user_update.email
+    user.name = user_update.name
+    user.password = user_update.password
+    db.commit()
+    db.refresh(user)
     return user
