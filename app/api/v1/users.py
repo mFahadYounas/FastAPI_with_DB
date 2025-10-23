@@ -2,21 +2,22 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models.models import User
-from app.schemas.users import UserResponse
+from app.schemas.users import UserSchema
 from typing import cast
-
+from app.ResponseBuilder import ResponseBuilder
+from app.schemas.api_response import APIResponse
 
 users_router = APIRouter()
 
 
-@users_router.get("/", response_model=list[UserResponse])
+@users_router.get("/", response_model=APIResponse[list[UserSchema]])
 def get_users(db: Session = Depends(get_db)):
     results = db.query(User).all()
-    return results
+    return ResponseBuilder[list[User]].success(results)
 
 
-@users_router.post("/", response_model=UserResponse)
-def post_user(new_user: UserResponse, db: Session = Depends(get_db)):
+@users_router.post("/", response_model=UserSchema)
+def post_user(new_user: UserSchema, db: Session = Depends(get_db)):
     user = User(
         name=new_user.name,
         email=new_user.email,
@@ -28,7 +29,7 @@ def post_user(new_user: UserResponse, db: Session = Depends(get_db)):
     return user
 
 
-@users_router.delete("/{id}", response_model=UserResponse)
+@users_router.delete("/{id}", response_model=UserSchema)
 def delete_user(id: int, db: Session = Depends(get_db)):
     user = db.query(User).filter(User.user_id == id).first()
     if not user:
@@ -38,8 +39,8 @@ def delete_user(id: int, db: Session = Depends(get_db)):
     return user
 
 
-@users_router.put("/{id}", response_model=UserResponse)
-def update_user(id: int, user_update: UserResponse, db: Session = Depends(get_db)):
+@users_router.put("/{id}", response_model=UserSchema)
+def update_user(id: int, user_update: UserSchema, db: Session = Depends(get_db)):
     user = db.query(User).filter(User.user_id == id).first()
     if not user:
         raise HTTPException(status_code=404, detail="User not found!")

@@ -1,7 +1,7 @@
 from pydantic import BaseModel, EmailStr
 
 
-class UserResponse(BaseModel):
+class UserSchema(BaseModel):
     name: str
     email: EmailStr
     password: str
