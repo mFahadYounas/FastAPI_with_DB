@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
+from sqlalchemy.exc import DatabaseError
 from app.database import get_db
 from app.models.models import User
 from app.schemas.users import UserSchema
@@ -16,17 +17,21 @@ def get_users(db: Session = Depends(get_db)):
     return ResponseBuilder[list[User]].success(results)
 
 
-@users_router.post("/", response_model=UserSchema)
+@users_router.post("/", response_model=APIResponse[UserSchema])
 def post_user(new_user: UserSchema, db: Session = Depends(get_db)):
     user = User(
         name=new_user.name,
         email=new_user.email,
         password=new_user.password,
     )
-    db.add(user)
-    db.commit()
-    db.refresh(user)
-    return user
+    try:
+        db.add(user)
+        db.commit()
+        db.refresh(user)
+    except DatabaseError:
+        return ResponseBuilder[User].error(status=500, error_msg="Database Error!")
+
+    return ResponseBuilder[User].success(user)
 
 
 @users_router.delete("/{id}", response_model=UserSchema)
