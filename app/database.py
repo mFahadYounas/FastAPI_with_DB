@@ -1,11 +1,12 @@
 from sqlalchemy import create_engine
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
+from sqlalchemy.orm.decl_api import DeclarativeMeta
 from dotenv import load_dotenv
 import os
 
-# load environment variables
-load_dotenv()
+
+load_dotenv()  # load environment variables
 
 postgres_user = os.environ.get("POSTGRES_USER")
 postgres_pwd = os.environ.get("POSTGRES_PWD")
@@ -19,7 +20,7 @@ SQLALCHEMY_DATABASE_URL = (
 engine = create_engine(SQLALCHEMY_DATABASE_URL)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
-Base = declarative_base()
+Base: DeclarativeMeta = declarative_base()
 
 
 def get_db():
@@ -28,3 +29,7 @@ def get_db():
         yield db
     finally:
         db.close()
+
+
+def init_db():
+    Base.metadata.create_all(engine)
