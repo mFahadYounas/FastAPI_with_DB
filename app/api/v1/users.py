@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import DatabaseError
 from app.database import get_db
@@ -55,16 +55,24 @@ def delete_user(id: int, db: Session = Depends(get_db)):
     return ResponseBuilder[User].success(user)
 
 
-@users_router.put("/{id}", response_model=UserSchema)
+@users_router.put("/{id}", response_model=APIResponse[UserSchema])
 def update_user(id: int, user_update: UserSchema, db: Session = Depends(get_db)):
     user = db.query(User).filter(User.user_id == id).first()
     if not user:
-        raise HTTPException(status_code=404, detail="User not found!")
+        return ResponseBuilder[UserSchema].error(
+            status=404, error_msg="User not found!"
+        )
 
     user_update = cast(User, user_update)
     user.email = user_update.email
     user.name = user_update.name
     user.password = user_update.password
-    db.commit()
-    db.refresh(user)
-    return user
+    try:
+        db.commit()
+        db.refresh(user)
+    except DatabaseError:
+        db.rollback()
+        return ResponseBuilder[UserSchema].error(
+            status=500, error_msg="Database Error!"
+        )
+    return ResponseBuilder[User].success(user)
