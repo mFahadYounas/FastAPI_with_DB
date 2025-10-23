@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models.models import User
@@ -15,9 +15,8 @@ def get_users(db: Session = Depends(get_db)):
 
 
 @users_router.post("/", response_model=UserResponse)
-def post_users(new_user: UserResponse, db: Session = Depends(get_db)):
+def post_user(new_user: UserResponse, db: Session = Depends(get_db)):
     user = User(
-        user_id=new_user.user_id,
         name=new_user.name,
         email=new_user.email,
         password=new_user.password,
@@ -25,4 +24,14 @@ def post_users(new_user: UserResponse, db: Session = Depends(get_db)):
     db.add(user)
     db.commit()
     db.refresh(user)
+    return user
+
+
+@users_router.delete("/{id}", response_model=UserResponse)
+def delete_user(id: int, db: Session = Depends(get_db)):
+    user = db.query(User).filter(User.user_id == id).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="User does not exist!")
+    db.delete(user)
+    db.commit()
     return user
