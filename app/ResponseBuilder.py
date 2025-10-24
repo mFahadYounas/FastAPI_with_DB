@@ -8,7 +8,7 @@ T = TypeVar("T")
 class ResponseBuilder(Generic[T]):
     @staticmethod
     def success(data: T):
-        return APIResponse(status=200, error_msg="", data=data)
+        return APIResponse[T](status=200, error_msg="", data=data)
 
     @staticmethod
     def error(status: int, error_msg: str):

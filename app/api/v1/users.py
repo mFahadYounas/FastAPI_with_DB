@@ -12,7 +12,9 @@ users_router = APIRouter()
 
 
 @users_router.get("/", response_model=APIResponse[list[UserSchema]])
-def get_users(offset: int = 0, limit: int = 10, db: Session = Depends(get_db)):
+def get_users(
+    offset: int = 0, limit: int = 10, db: Session = Depends(get_db)
+) -> APIResponse:
     if limit > 20:
         limit = 20
     results = db.query(User).order_by(User.user_id).offset(offset).limit(limit).all()
@@ -20,7 +22,7 @@ def get_users(offset: int = 0, limit: int = 10, db: Session = Depends(get_db)):
 
 
 @users_router.post("/", response_model=APIResponse[UserSchema])
-def post_user(new_user: UserSchema, db: Session = Depends(get_db)):
+def post_user(new_user: UserSchema, db: Session = Depends(get_db)) -> APIResponse:
     user = User(
         name=new_user.name,
         email=new_user.email,
@@ -40,7 +42,7 @@ def post_user(new_user: UserSchema, db: Session = Depends(get_db)):
 
 
 @users_router.delete("/{id}", response_model=APIResponse[UserSchema])
-def delete_user(id: int, db: Session = Depends(get_db)):
+def delete_user(id: int, db: Session = Depends(get_db)) -> APIResponse:
     user = db.query(User).filter(User.user_id == id).first()
     if not user:
         return ResponseBuilder[UserSchema].error(
@@ -58,7 +60,9 @@ def delete_user(id: int, db: Session = Depends(get_db)):
 
 
 @users_router.put("/{id}", response_model=APIResponse[UserSchema])
-def update_user(id: int, user_update: UserSchema, db: Session = Depends(get_db)):
+def update_user(
+    id: int, user_update: UserSchema, db: Session = Depends(get_db)
+) -> APIResponse:
     user = db.query(User).filter(User.user_id == id).first()
     if not user:
         return ResponseBuilder[UserSchema].error(
