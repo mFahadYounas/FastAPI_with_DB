@@ -17,7 +17,7 @@ def get_products(
     limit: int = 10,
     db: Session = Depends(get_db),
 ):
-    if limit >= 20:
+    if limit > 20:
         limit = 20
     products = (
         db.query(Product).order_by(Product.product_id).offset(offset).limit(limit).all()

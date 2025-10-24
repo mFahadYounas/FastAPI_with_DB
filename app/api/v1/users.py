@@ -12,8 +12,10 @@ users_router = APIRouter()
 
 
 @users_router.get("/", response_model=APIResponse[list[UserSchema]])
-def get_users(db: Session = Depends(get_db)):
-    results = db.query(User).all()
+def get_users(offset: int = 0, limit: int = 10, db: Session = Depends(get_db)):
+    if limit > 20:
+        limit = 20
+    results = db.query(User).order_by(User.user_id).offset(offset).limit(limit).all()
     return ResponseBuilder[list[User]].success(results)
 
 
