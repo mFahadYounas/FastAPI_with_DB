@@ -16,7 +16,7 @@ def get_products(
     offset: int = 0,
     limit: int = 10,
     db: Session = Depends(get_db),
-):
+) -> APIResponse:
     if limit > 20:
         limit = 20
     products = (
@@ -26,7 +26,9 @@ def get_products(
 
 
 @products_router.post("/", response_model=APIResponse[ProductsSchema])
-def post_product(new_product: ProductsSchema, db: Session = Depends(get_db)):
+def post_product(
+    new_product: ProductsSchema, db: Session = Depends(get_db)
+) -> APIResponse:
     product = Product(
         product_name=new_product.product_name,
         price=new_product.price,
@@ -47,7 +49,7 @@ def post_product(new_product: ProductsSchema, db: Session = Depends(get_db)):
 
 
 @products_router.delete("/{id}", response_model=APIResponse[ProductsSchema])
-def delete_product(id: int, db: Session = Depends(get_db)):
+def delete_product(id: int, db: Session = Depends(get_db)) -> APIResponse:
     product = db.query(Product).filter(Product.product_id == id).first()
     if not product:
         return ResponseBuilder[ProductsSchema].error(
@@ -67,7 +69,7 @@ def delete_product(id: int, db: Session = Depends(get_db)):
 @products_router.put("/{id}", response_model=APIResponse[ProductsSchema])
 def update_product(
     id: int, product_update: ProductsSchema, db: Session = Depends(get_db)
-):
+) -> APIResponse:
     product = db.query(Product).filter(Product.product_id == id).first()
     if not product:
         return ResponseBuilder[ProductsSchema].error(
