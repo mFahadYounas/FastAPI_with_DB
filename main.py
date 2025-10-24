@@ -4,7 +4,7 @@ from app.api.v1.users import users_router
 from app.database import init_db
 
 app = FastAPI()
-app.include_router(users_router, prefix="api/users", tags=["Users"])
+app.include_router(users_router, prefix="/api/users", tags=["Users"])
 
 
 def main():
