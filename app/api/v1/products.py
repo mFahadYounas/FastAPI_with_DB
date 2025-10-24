@@ -12,8 +12,16 @@ products_router = APIRouter()
 
 
 @products_router.get("/", response_model=APIResponse[list[ProductsSchema]])
-def get_products(db: Session = Depends(get_db)):
-    products = db.query(Product).all()
+def get_products(
+    offset: int = 0,
+    limit: int = 10,
+    db: Session = Depends(get_db),
+):
+    if limit >= 20:
+        limit = 20
+    products = (
+        db.query(Product).order_by(Product.product_id).offset(offset).limit(limit).all()
+    )
     return ResponseBuilder[list[Product]].success(products)
 
 
